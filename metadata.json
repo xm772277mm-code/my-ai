@@ -1,0 +1,6 @@
+{
+  "name": "نواة AI",
+  "description": "نموذج ذكاء اصطناعي صفري قابل للتعلم وتفريع المعرفة سحابياً مع واجهة للمستخدم واستوديو إدارة وتعليم من النصوص والملفات",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

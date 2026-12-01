@@ -1,0 +1,333 @@
+{
+  "entities": {
+    "KnowledgeNode": {
+      "title": "KnowledgeNode",
+      "description": "A learned knowledge unit or dynamically branched concept stored in the zero-base AI's cloud knowledge tree.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner user ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short concept title."
+        },
+        "content": {
+          "type": "string",
+          "description": "Learned knowledge explanation, rule, or derived insight."
+        },
+        "domain": {
+          "type": "string",
+          "description": "Topic domain or category."
+        },
+        "nodeType": {
+          "type": "string",
+          "enum": ["ROOT", "BRANCH"],
+          "description": "Whether this is a primary learned concept (ROOT) or a dynamically derived branch (BRANCH)."
+        },
+        "parentNodeId": {
+          "type": "string",
+          "description": "Parent node document ID for branches, or empty string for root nodes."
+        },
+        "branchRelation": {
+          "type": "string",
+          "description": "Conceptual derivation relationship label for branches."
+        },
+        "sourceId": {
+          "type": "string",
+          "description": "ID of the TeachingSource that produced this node, or manual/branched."
+        },
+        "sourceName": {
+          "type": "string",
+          "description": "Human-readable name of the teaching source."
+        },
+        "keywords": {
+          "type": "array",
+          "description": "Up to 12 semantic keywords associated with this concept."
+        },
+        "depth": {
+          "type": "integer",
+          "description": "Tree depth from 0 (root) to 5."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "content",
+        "domain",
+        "nodeType",
+        "parentNodeId",
+        "branchRelation",
+        "sourceId",
+        "sourceName",
+        "keywords",
+        "depth",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TeachingSource": {
+      "title": "TeachingSource",
+      "description": "A plain-text lesson or uploaded text file fed to the AI via the Admin & Teaching Studio.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner user ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Lesson or document title."
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["TEXT", "FILE"],
+          "description": "Whether taught via direct plain text or imported text file."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original file name if imported from file, otherwise empty."
+        },
+        "rawContent": {
+          "type": "string",
+          "description": "Plain text content taught to the AI."
+        },
+        "extractedCount": {
+          "type": "integer",
+          "description": "Number of root concepts learned from this source."
+        },
+        "branchedCount": {
+          "type": "integer",
+          "description": "Number of branched concepts derived from this source."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "sourceType",
+        "fileName",
+        "rawContent",
+        "extractedCount",
+        "branchedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A message in the User AI conversation history persisted on the cloud server.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner user ID."
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["USER", "AI"],
+          "description": "Message author role."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body."
+        },
+        "reasoningMode": {
+          "type": "string",
+          "enum": ["ZERO_BASE", "HIGH_THINKING", "SEARCH_GROUNDED"],
+          "description": "Reasoning engine mode used for this message."
+        },
+        "usedNodeTitles": {
+          "type": "array",
+          "description": "Learned knowledge node titles referenced in answering."
+        },
+        "branchedInsights": {
+          "type": "array",
+          "description": "Dynamic inferences/branches synthesized beyond literal text."
+        },
+        "groundingSources": {
+          "type": "array",
+          "description": "Web citations from Google Search grounding."
+        },
+        "thoughtSummary": {
+          "type": "string",
+          "description": "Reasoning trace summary."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": [
+        "userId",
+        "sender",
+        "text",
+        "reasoningMode",
+        "usedNodeTitles",
+        "branchedInsights",
+        "groundingSources",
+        "thoughtSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BrainConfig": {
+      "title": "BrainConfig",
+      "description": "Cloud configuration for the user's zero-base AI model.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner user ID."
+        },
+        "modelName": {
+          "type": "string",
+          "description": "Display name of the custom AI brain."
+        },
+        "strictZeroMode": {
+          "type": "boolean",
+          "description": "When true, AI refuses to rely on unlearned pre-training unless Search Grounding is used."
+        },
+        "systemPersona": {
+          "type": "string",
+          "description": "Optional custom style/persona instruction taught by admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": [
+        "userId",
+        "modelName",
+        "strictZeroMode",
+        "systemPersona",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BrainBackup": {
+      "title": "BrainBackup",
+      "description": "Named cloud backup snapshot metadata for restoring or merging a trained AI brain state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner user ID."
+        },
+        "label": {
+          "type": "string",
+          "description": "Human-readable backup checkpoint label."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes describing what was taught up to this checkpoint."
+        },
+        "modelName": {
+          "type": "string",
+          "description": "Model name captured in this backup."
+        },
+        "strictZeroMode": {
+          "type": "boolean",
+          "description": "Zero-base strictness captured in this backup."
+        },
+        "systemPersona": {
+          "type": "string",
+          "description": "Persona instruction captured in this backup."
+        },
+        "nodeCount": {
+          "type": "integer",
+          "description": "Number of knowledge nodes in this backup."
+        },
+        "sourceCount": {
+          "type": "integer",
+          "description": "Number of teaching sources in this backup."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": [
+        "userId",
+        "label",
+        "notes",
+        "modelName",
+        "strictZeroMode",
+        "systemPersona",
+        "nodeCount",
+        "sourceCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/knowledge_nodes/{nodeId}": {
+      "schema": { "$ref": "#/entities/KnowledgeNode" },
+      "description": "User's cloud-synced zero-base knowledge tree nodes and derived branches."
+    },
+    "/users/{userId}/teaching_sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/TeachingSource" },
+      "description": "Plain text and file-based lessons fed into the AI Admin & Teaching Studio."
+    },
+    "/users/{userId}/chat_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "User AI chat history with reasoning mode, used nodes, and web citations."
+    },
+    "/users/{userId}/brain_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BrainConfig" },
+      "description": "User's zero-base AI brain settings."
+    },
+    "/users/{userId}/brain_backups/{backupId}": {
+      "schema": { "$ref": "#/entities/BrainBackup" },
+      "description": "Named cloud backup checkpoints for the Admin/Developer studio."
+    },
+    "/users/{userId}/brain_backups/{backupId}/nodes/{nodeId}": {
+      "schema": { "$ref": "#/entities/KnowledgeNode" },
+      "description": "Backed-up knowledge nodes belonging to a specific checkpoint."
+    },
+    "/users/{userId}/brain_backups/{backupId}/sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/TeachingSource" },
+      "description": "Backed-up teaching sources belonging to a specific checkpoint."
+    }
+  }
+}

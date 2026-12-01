@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">نواة AI</string>
+    <string name="app_subtitle">ذكاء اصطناعي صفري قابل للتعلم والتفريع السحابي</string>
+    <string name="auth_welcome_title">مرحباً بك في نواة AI</string>
+    <string name="auth_welcome_subtitle">نموذج ذكاء اصطناعي يبدأ من الصفر، يتعلم من نصوصك وملفاتك، يفرّع المعرفة بذكاء مرن، ويحفظ ذاكرته في السحابة.</string>
+    <string name="auth_google_button">تسجيل الدخول عبر Google</string>
+    <string name="auth_feature_zero_title">نواة صفرية نقية</string>
+    <string name="auth_feature_zero_desc">يبدأ بلا معلومات مسبقة ويتعلم فقط مما تغذيه به عبر استوديو الإدارة.</string>
+    <string name="auth_feature_branch_title">تفريع ذكي غير جامد</string>
+    <string name="auth_feature_branch_desc">يستنتج ويفرّع المفاهيم والعلاقات بدلاً من الأتمتة الحرفية الجامدة.</string>
+    <string name="auth_feature_cloud_title">خادم سحابي متزامن</string>
+    <string name="auth_feature_cloud_desc">جميع الدروس والعقد المعرفية والمحادثات محفوظة بأمان في السحابة.</string>
+
+    <string name="mode_user_app">تطبيق المستخدم (AI)</string>
+    <string name="mode_admin_app">إدارة وتعليم الذكاء</string>
+    <string name="nav_chat">المحادثة الذكية</string>
+    <string name="nav_teach">التعليم والتغذية</string>
+    <string name="nav_tree">شجرة المعرفة</string>
+    <string name="nav_cloud">السحابة والنسخ</string>
+
+    <string name="zero_state_badge">الحالة الصفرية • 0 عقدة</string>
+    <string name="learned_state_badge">متعلم سحابياً</string>
+    <string name="chat_input_hint">اسأل نواة AI عمّا تعلّمه أو فعّل التفكير العميق / البحث...</string>
+    <string name="toggle_high_thinking">تفكير وتفريع عميق</string>
+    <string name="toggle_google_search">بحث Google المباشر</string>
+    <string name="teach_text_title">تعليم من نص مباشر</string>
+    <string name="teach_file_title">استيراد ملف نصي للتعلم</string>
+    <string name="teach_button_learn">تحليل وتفريع وحفظ سحابياً</string>
+    <string name="teach_pick_file_button">اختيار ملف نصي (.txt / .md / .csv)</string>
+    <string name="sign_out">تسجيل الخروج</string>
+    <string name="reset_zero_state">إعادة ضبط للحالة الصفرية</string>
+</resources>

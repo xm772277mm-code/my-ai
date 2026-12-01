@@ -1,0 +1,284 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidStringList(items, maxSize) {
+      return items is list &&
+             items.size() <= maxSize &&
+             (items.size() == 0 || items[0] is string);
+    }
+
+    function isValidTimestampsOnCreate(data) {
+      return data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidKnowledgeNode(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 4000 &&
+             data.domain is string && data.domain.size() >= 1 && data.domain.size() <= 60 &&
+             data.nodeType in ['ROOT', 'BRANCH'] &&
+             data.parentNodeId is string && data.parentNodeId.size() <= 128 &&
+             data.branchRelation is string && data.branchRelation.size() <= 80 &&
+             data.sourceId is string && data.sourceId.size() >= 1 && data.sourceId.size() <= 128 &&
+             data.sourceName is string && data.sourceName.size() >= 1 && data.sourceName.size() <= 120 &&
+             isValidStringList(data.keywords, 12) &&
+             data.depth is int && data.depth >= 0 && data.depth <= 5 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTeachingSource(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.sourceType in ['TEXT', 'FILE'] &&
+             data.fileName is string && data.fileName.size() <= 180 &&
+             data.rawContent is string && data.rawContent.size() >= 1 && data.rawContent.size() <= 25000 &&
+             data.extractedCount is int && data.extractedCount >= 0 && data.extractedCount <= 100 &&
+             data.branchedCount is int && data.branchedCount >= 0 && data.branchedCount <= 200 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.sender in ['USER', 'AI'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 15000 &&
+             data.reasoningMode in ['ZERO_BASE', 'HIGH_THINKING', 'SEARCH_GROUNDED'] &&
+             isValidStringList(data.usedNodeTitles, 15) &&
+             isValidStringList(data.branchedInsights, 10) &&
+             isValidStringList(data.groundingSources, 10) &&
+             data.thoughtSummary is string && data.thoughtSummary.size() <= 4000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBrainConfig(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.modelName is string && data.modelName.size() >= 1 && data.modelName.size() <= 60 &&
+             data.strictZeroMode is bool &&
+             data.systemPersona is string && data.systemPersona.size() <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBrainBackup(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 120 &&
+             data.notes is string && data.notes.size() <= 400 &&
+             data.modelName is string && data.modelName.size() >= 1 && data.modelName.size() <= 60 &&
+             data.strictZeroMode is bool &&
+             data.systemPersona is string && data.systemPersona.size() <= 1000 &&
+             data.nodeCount is int && data.nodeCount >= 0 && data.nodeCount <= 500 &&
+             data.sourceCount is int && data.sourceCount >= 0 && data.sourceCount <= 200 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/knowledge_nodes/{nodeId} {
+      allow get: if isOwner(userId) && isValidId(nodeId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(nodeId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'content', 'domain', 'nodeType',
+                         'parentNodeId', 'branchRelation', 'sourceId', 'sourceName',
+                         'keywords', 'depth', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'content', 'domain', 'nodeType',
+                         'parentNodeId', 'branchRelation', 'sourceId', 'sourceName',
+                         'keywords', 'depth', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestampsOnCreate(incoming()) &&
+                       isValidKnowledgeNode(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(nodeId) &&
+                       isValidKnowledgeNode(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'content', 'domain', 'branchRelation', 'keywords', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(nodeId);
+    }
+
+    match /users/{userId}/teaching_sources/{sourceId} {
+      allow get: if isOwner(userId) && isValidId(sourceId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(sourceId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'sourceType', 'fileName', 'rawContent',
+                         'extractedCount', 'branchedCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'sourceType', 'fileName', 'rawContent',
+                         'extractedCount', 'branchedCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestampsOnCreate(incoming()) &&
+                       isValidTeachingSource(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(sourceId) &&
+                       isValidTeachingSource(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'extractedCount', 'branchedCount', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(sourceId);
+    }
+
+    match /users/{userId}/chat_messages/{messageId} {
+      allow get: if isOwner(userId) && isValidId(messageId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(messageId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'sender', 'text', 'reasoningMode',
+                         'usedNodeTitles', 'branchedInsights', 'groundingSources',
+                         'thoughtSummary', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'sender', 'text', 'reasoningMode',
+                         'usedNodeTitles', 'branchedInsights', 'groundingSources',
+                         'thoughtSummary', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestampsOnCreate(incoming()) &&
+                       isValidChatMessage(incoming(), userId);
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(messageId);
+    }
+
+    match /users/{userId}/brain_settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(settingId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'modelName', 'strictZeroMode', 'systemPersona',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'modelName', 'strictZeroMode', 'systemPersona',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestampsOnCreate(incoming()) &&
+                       isValidBrainConfig(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       isValidBrainConfig(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'modelName', 'strictZeroMode', 'systemPersona', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+
+    match /users/{userId}/brain_backups/{backupId} {
+      allow get: if isOwner(userId) && isValidId(backupId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(backupId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'label', 'notes', 'modelName', 'strictZeroMode',
+                         'systemPersona', 'nodeCount', 'sourceCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'label', 'notes', 'modelName', 'strictZeroMode',
+                         'systemPersona', 'nodeCount', 'sourceCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestampsOnCreate(incoming()) &&
+                       isValidBrainBackup(incoming(), userId);
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(backupId);
+
+      match /nodes/{nodeId} {
+        allow get: if isOwner(userId) && isValidId(backupId) && isValidId(nodeId);
+        allow list: if isOwner(userId) && isValidId(backupId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(backupId) &&
+                         isValidId(nodeId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'content', 'domain', 'nodeType',
+                           'parentNodeId', 'branchRelation', 'sourceId', 'sourceName',
+                           'keywords', 'depth', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'content', 'domain', 'nodeType',
+                           'parentNodeId', 'branchRelation', 'sourceId', 'sourceName',
+                           'keywords', 'depth', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestampsOnCreate(incoming()) &&
+                         isValidKnowledgeNode(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(backupId) && isValidId(nodeId);
+      }
+
+      match /sources/{sourceId} {
+        allow get: if isOwner(userId) && isValidId(backupId) && isValidId(sourceId);
+        allow list: if isOwner(userId) && isValidId(backupId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(backupId) &&
+                         isValidId(sourceId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'sourceType', 'fileName', 'rawContent',
+                           'extractedCount', 'branchedCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'sourceType', 'fileName', 'rawContent',
+                           'extractedCount', 'branchedCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestampsOnCreate(incoming()) &&
+                         isValidTeachingSource(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(backupId) && isValidId(sourceId);
+      }
+    }
+  }
+}
